@@ -4,6 +4,14 @@
 
 每条结论都可以追溯到原图识别框和对应的标准条款，目标是让基层河长、河道保洁员和环保志愿者"拍照即巡检"。
 
+## 评审快速体验
+
+1. 打开首页，点击「查看示例报告」。部署时运行 `npm run seed` 后，首页才会显示该入口。
+2. 在报告中点击结论旁的证据，查看原图识别框和条款依据；有待复核项时，处理后重新生成报告，再确认 PDF 导出是否开放。
+3. 回到首页点击「开始巡检」体验实时分析；点击「查看评测」核对已记录的实测结果。
+
+示例报告使用人工构造的数据，便于体验取证与复核界面。重新生成和实时巡检依赖部署环境中的云端 API。
+
 ## 核心价值
 
 1. **拍照即巡检，门槛低。** 不需要专业设备或本地 GPU：手机/无人机照片 + 一句话指令即可产出结构化巡检结果，普通浏览器就能使用。
@@ -202,13 +210,13 @@ Windows PowerShell 可使用 `$env:DATA_DIR="./data"` 等形式逐个设置变�
 
 ## 提交状态（2026-10-29）
 
-- 本地分支见 `git branch --show-current`；未配置 remote、未推送、未建 tag（最新提交见 `git log -1`）。
+- 本段记录 2026-10-29 的开发验收。公开仓库的提交版本以 GitHub 默认分支为准。
 - 质量门：lint 0 error（1 个既有 `<img>` 警告）、typecheck、build 通过；**56 文件 / 409 单测**、Playwright **7/7** 全绿。
 - 局域网（非安全上下文）上传已修复：`createClientId()` 在 `crypto.randomUUID` 不可用时回退 `getRandomValues`，单测与 Chromium 实测通过。
 - 任务解析：DeepSeek Planner + Function Calling 检索工具 + 关键词回退；规划阶段可真实调用 `search_standards` 并展示/持久化调用轨迹；五步计划可确认；关注类别为软提示，检索使用“关注类别 ∪ 实际检出类别”。
 - 可选工具：Planner 按指令选择 `get_river_profile` / `create_work_order`，orchestrator 真实执行并写入 `agent_steps` 与时间线；MCP Server 复用同一工具实现。
 - 规划期 Function Calling + MCP：Planner 通过 in-memory MCP 客户端调用 MCP `search_standards`（协议真实走通，失败回退本地检索）；trace 记录 `via` / `scope`，写入 `planningTrace` / `planJson` 并在计划面板展示。
-- source-scoped retrieval：问题点名 `CJJ/T 174-2013`、`DB31/T 1639-2025`、`GB/T 19095-2019` 或 `清川SOP` 时，检索只在该标准内进行；旧 held-out 的近义拒答 0.30 → 新 scoped held-out 1.00。
+- source-scoped retrieval：问题点名 `CJJ/T 174-2013`、`DB31/T 1639-2025`、`GB/T 19095-2019` 或 `清川SOP` 时，检索只在该标准内进行；修复前旧题集正确拒答 3/10；修复后独立新题集正确拒答 10/10，可答题 Recall@5 为 19/20。两个题集分别解读。
 - 真实评测：RAG 校准集 **60 题** Recall@5 **1.00** / Recall@3 **1.00** / MRR **0.94** / 无答案 **1.00**；held-out（修复前）**32 题** Recall@5 **1.00** / MRR **0.977** / 无答案 **0.30**；source-scoped held-out（新题）**30 题** Recall@5 **0.95** / Recall@3 **0.95** / MRR **0.925** / 无答案 **1.00**；Agent **4/4**（单次运行）；检测 **P 0.78 / R 0.50 / F1 0.61**（10 张 NOAA 单目标裁片，人工 GT）。
 - 完整技术文档见 docs，运行与部署步骤见下方。
 - 详见 [提交检查清单](docs/submission-checklist.md)。

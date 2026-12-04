@@ -21,6 +21,7 @@ const PNG = Buffer.from(
 const SHA256 = crypto.createHash('sha256').update(PNG).digest('hex')
 
 const report: ReportDraft = {
+  source: 'manual',
   title: 'E2E 验收报告',
   location: '清川测试河段',
   inspectedAt: '2026-10-22T00:00:00.000Z',

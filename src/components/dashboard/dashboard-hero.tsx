@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { HoloBadge } from '@/components/holo/holo-badge'
 import type { DashboardOverview, DashboardRun } from '@/lib/dashboard/types'
 import { ImageReplay } from './image-replay'
@@ -38,6 +39,18 @@ export function DashboardHero({ overview }: { overview: DashboardOverview }) {
             {!heroRun && <HoloBadge tone="muted">暂无巡检数据</HoloBadge>}
           </div>
         </div>
+
+        <nav aria-label="巡检体验" className="flex flex-wrap items-center gap-3">
+          {overview.demoReportRunId && (
+            <Link href={`/reports/${encodeURIComponent(overview.demoReportRunId)}`} className="holo-btn holo-btn--primary">
+              查看示例报告
+            </Link>
+          )}
+          <Link href="/inspect" className={`holo-btn ${overview.demoReportRunId ? 'holo-btn--ghost' : 'holo-btn--primary'}`}>
+            开始巡检
+          </Link>
+          <Link href="/eval" className="holo-btn holo-btn--ghost">查看评测</Link>
+        </nav>
 
         {heroRun && status && (
           <div className="dashboard-hero__task">

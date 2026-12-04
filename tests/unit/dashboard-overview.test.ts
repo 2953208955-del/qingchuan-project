@@ -313,6 +313,7 @@ describe('loadDashboardOverview', () => {
     const manualOverview = loadDashboardOverview(manualDb)
     expect(manualOverview.heroRun?.hasReport).toBe(true)
     expect(manualOverview.heroRun?.isDemo).toBe(true)
+    expect(manualOverview.demoReportRunId).toBe(manualOverview.heroRun?.id)
 
     const aiDb = freshDb()
     seedReportedRun(aiDb, 'ai')

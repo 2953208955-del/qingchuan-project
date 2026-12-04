@@ -23,6 +23,7 @@ const COMMANDS = [
   'npm run eval:detection',
   'npm run eval:rag',
   'npm run eval:rag:heldout',
+  'npm run eval:rag:scoped',
   'npm run eval:agent',
 ]
 
@@ -194,7 +195,7 @@ export default function EvalPage() {
 
           {results.ragHeldout && (
             <HoloPanel
-              title="RAG · held-out"
+              title="RAG · held-out（修复前）"
               subtitle={
                 results.ragHeldout.answerableTotal > 0
                   ? `${results.ragHeldout.total} 题 · 可答 ${results.ragHeldout.answerableTotal} / 无答案 ${results.ragHeldout.noAnswerTotal}`
@@ -228,7 +229,7 @@ export default function EvalPage() {
               className="eval-panel"
             >
               <UpdatedAt value={results.sectionUpdatedAt.ragScoped} />
-              <p className="eval-generated">新题；source-scoping 修复后只运行一次，未调阈值。</p>
+              <p className="eval-generated">修复后使用独立新题，只运行一次，未调阈值。两版使用不同题集，宜分别解读。</p>
               <div className="eval-metrics">
                 <Metric label="Recall@5" value={results.ragScoped.recallAt5.toFixed(3)} />
                 <Metric label="Recall@3" value={results.ragScoped.recallAt3.toFixed(3)} />

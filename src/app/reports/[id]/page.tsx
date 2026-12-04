@@ -21,6 +21,18 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         </Link>
       </nav>
 
+      {document.report.source === 'manual' && (
+        <section aria-label="示例报告体验指引" className="print:hidden">
+          <HoloPanel title="示例报告 · 体验指引">
+            <ol className="list-decimal space-y-1 pl-5">
+              <li>从报告结论点开证据，查看原图识别框和引用依据。</li>
+              {document.exportBlocked && <li>查看人工复核区。待复核项处理完后，可重新生成报告并查看导出状态。</li>}
+              {!document.exportBlocked && <li>查看报告的打印与 PDF 导出入口。</li>}
+            </ol>
+          </HoloPanel>
+        </section>
+      )}
+
       {/* Ctrl+P on this page must not bypass review either: the body stays
           visible on screen but is replaced by this notice when printing. */}
       {document.exportBlocked && (

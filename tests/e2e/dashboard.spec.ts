@@ -52,3 +52,10 @@ test('stays within the 390x844 viewport with a long free-text location', async (
   }))
   expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.innerWidth)
 })
+
+test('opens the reviewable example from the home page', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: '查看示例报告' }).click()
+  await expect(page).toHaveURL('/reports/e2e-run-1')
+  await expect(page.getByRole('region', { name: '示例报告体验指引' })).toBeVisible()
+})

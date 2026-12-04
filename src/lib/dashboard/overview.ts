@@ -114,8 +114,14 @@ export function loadDashboardOverview(db: Db = getDb()): DashboardOverview {
     ? buildMapPoints(heroRun.detections)
     : { points: [], hiddenCount: 0 }
 
+  const demoRuns = runData.filter(({ run }) => latestReportByRun.get(run.id)?.source === 'manual')
+  const demoRun = demoRuns.find(({ activeDetections }) =>
+    activeDetections.some(isPendingLowConfidence),
+  ) ?? demoRuns[0]
+
   return {
     heroRun,
+    demoReportRunId: demoRun?.run.id,
     stats: {
       totalRuns: runRows.length,
       totalDetections,
