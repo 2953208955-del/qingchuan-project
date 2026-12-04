@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { desc } from 'drizzle-orm'
+import { desc, notLike } from 'drizzle-orm'
 import { getDb } from '@/lib/db/client'
+import { DEMO_REVIEW_PREFIX } from '@/lib/demo/ids'
 import { reports } from '@/lib/db/schema'
 import { HoloBadge } from '@/components/holo/holo-badge'
 import { reportStatusPresentation } from '@/lib/domain/report-status'
@@ -45,6 +46,7 @@ export default function ReportsPage() {
   const rows = getDb()
     .select()
     .from(reports)
+    .where(notLike(reports.runId, `${DEMO_REVIEW_PREFIX}%`))
     .orderBy(desc(reports.version), desc(reports.createdAt))
     .all()
   const latestByRun = new Map<string, (typeof rows)[number]>()

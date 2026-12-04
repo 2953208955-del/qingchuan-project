@@ -52,6 +52,7 @@ export type DashboardStats = {
 export type DashboardOverview = {
   heroRun: DashboardRun | null
   demoReportRunId?: string
+  canStartDemoReview?: boolean
   stats: DashboardStats
   mapPoints: MapPoint[]
   hiddenMapPointCount: number

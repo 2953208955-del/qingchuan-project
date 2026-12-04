@@ -1,3 +1,4 @@
+import { DEMO_RUN_ID } from '@/lib/demo/ids'
 import type { Clause, Detection, ReportDraft, RunStatus, UploadedImage } from '@/lib/domain/schemas'
 import { ClausePanel } from './clause-panel'
 import { EvidenceCanvas } from './evidence-canvas'
@@ -32,6 +33,7 @@ export function ReportSections({
   mode: 'page' | 'print'
 }) {
   const printable = mode === 'print'
+  const reviewable = !printable && runId !== DEMO_RUN_ID
   const analyzed = images.filter(image => image.status === 'analyzed').length
   const failed = images.filter(image => image.status === 'failed').length
 
@@ -54,7 +56,7 @@ export function ReportSections({
         </section>
       )}
 
-      {!printable && (
+      {reviewable && (
         <ReportReviewPanel
           runId={runId}
           runStatus={runStatus}
@@ -63,7 +65,7 @@ export function ReportSections({
         />
       )}
 
-      {!printable && exportBlocked && (
+      {reviewable && exportBlocked && (
         <section
           aria-label="重新生成报告"
           className="report-section report-section--action"

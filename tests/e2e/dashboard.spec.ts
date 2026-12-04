@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+import path from 'node:path'
 import { expect, test } from '@playwright/test'
 
 test('home renders the live-data holographic command screen', async ({ page }) => {
@@ -58,4 +60,41 @@ test('opens the reviewable example from the home page', async ({ page }) => {
   await page.getByRole('link', { name: '查看示例报告' }).click()
   await expect(page).toHaveURL('/reports/e2e-run-1')
   await expect(page.getByRole('region', { name: '示例报告体验指引' })).toBeVisible()
+})
+
+
+test('two browser sessions can independently review the seeded example', async ({ browser, baseURL, page }) => {
+  execFileSync(process.execPath, ['--import', 'tsx', 'scripts/seed-demo.ts'], {
+    env: { ...process.env, DATA_DIR: path.resolve('.playwright/data') },
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: '复制示例开始体验' }).click()
+  await expect(page).toHaveURL(/reports\/demo-review-/)
+  const firstReport = page.url()
+  await expect(page.getByRole('button', { name: '导出 PDF' })).toBeDisabled()
+
+  await expect(async () => {
+    if (await page.getByRole('button', { name: '还需复核 2 项' }).count()) {
+      await page.getByRole('button', { name: '确认', exact: true }).first().click()
+    }
+    await expect(page.getByRole('button', { name: '还需复核 1 项' })).toBeDisabled({ timeout: 1200 })
+  }).toPass({ timeout: 15_000 })
+  await page.getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('button', { name: '重新生成报告' }).click()
+  await expect(page.getByRole('button', { name: '导出 PDF' })).toBeEnabled()
+  await page.goto(`${firstReport}/print`)
+  await expect(page.getByText(/保留 7 个垃圾目标/)).toBeVisible()
+
+  const secondContext = await browser.newContext({ baseURL })
+  try {
+    const secondPage = await secondContext.newPage()
+    await secondPage.goto('/')
+    await secondPage.getByRole('button', { name: '复制示例开始体验' }).click()
+    await expect(secondPage).toHaveURL(/reports\/demo-review-/)
+    expect(secondPage.url()).not.toBe(firstReport)
+    await expect(secondPage.getByRole('button', { name: '还需复核 2 项' })).toBeDisabled()
+    await expect(secondPage.getByRole('button', { name: '导出 PDF' })).toBeDisabled()
+  } finally {
+    await secondContext.close()
+  }
 })

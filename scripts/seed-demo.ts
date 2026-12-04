@@ -6,7 +6,7 @@ import { getDb } from '../src/lib/db/client'
 import { detections, images, reports, runs } from '../src/lib/db/schema'
 import { buildDemoReport } from '../src/lib/demo/demo-report'
 
-const DEMO_RUN_ID = 'demo-run-001'
+import { DEMO_RUN_ID } from '@/lib/demo/ids'
 const DEMO_IMAGES = ['demo-img-1', 'demo-img-2', 'demo-img-3'] as const
 const SAMPLE_FILES = ['sample-1.jpg', 'sample-2.jpg', 'sample-3.jpg'] as const
 const SAMPLES_DIR = path.resolve('public/samples')

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/client'
 import { detections, feedback } from '@/lib/db/schema'
 import { markReportStale, updateDetection } from '@/lib/db/repo'
+import { DEMO_RUN_ID } from '@/lib/demo/ids'
 import { DebrisCategory } from '@/lib/domain/schemas'
 
 export const runtime = 'nodejs'
@@ -20,6 +21,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const detection = db.select().from(detections).where(eq(detections.id, id)).get()
   if (!detection) {
     return NextResponse.json({ code: 'NOT_FOUND', message: '识别结果不存在', retryable: false }, { status: 404 })
+  }
+  if (detection.runId === DEMO_RUN_ID) {
+    return NextResponse.json({ message: '请从首页复制示例后开始复核' }, { status: 409 })
   }
   if (body.reviewStatus !== undefined && !REVIEW_STATUSES.has(body.reviewStatus)) {
     return NextResponse.json({ code: 'INVALID_INPUT', message: '复核状态不合法', retryable: false }, { status: 400 })

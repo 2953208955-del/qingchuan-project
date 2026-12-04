@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/client'
 import * as repo from '@/lib/db/repo'
+import { DEMO_RUN_ID, isDemoReviewRun } from '@/lib/demo/ids'
+import { regenerateDemoReview } from '@/lib/demo/review'
 import { regenerateReport } from '@/lib/agent/regenerate'
 import { RagRetrievalAdapter } from '@/lib/agent/retrieval-adapter'
 import { DeepSeekReportGenerator } from '@/lib/agent/report-generator'
@@ -34,6 +36,15 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const db = getDb()
+  if (id === DEMO_RUN_ID) {
+    return NextResponse.json({ message: '请从首页复制示例后重新生成' }, { status: 409 })
+  }
+  if (isDemoReviewRun(id)) {
+    const report = regenerateDemoReview(db, id)
+    return report
+      ? NextResponse.json({ report, runStatus: 'completed', totalCostCny: 0 })
+      : NextResponse.json({ message: '体验任务尚未完成复核或不存在' }, { status: 409 })
+  }
   const run = repo.getRun(db, id)
   // Seeding the tracker with the run's stored spend keeps regeneration inside
   // the same per-run RUN_BUDGET_CNY cap as analysis.

@@ -1,3 +1,5 @@
+import { DEMO_RUN_ID, isDemoReviewRun } from '@/lib/demo/ids'
+import { DEMO_IMAGE_COUNT } from '@/lib/demo/demo-report'
 import { desc } from 'drizzle-orm'
 import type { Db } from '@/lib/db/client'
 import { getDb } from '@/lib/db/client'
@@ -48,9 +50,10 @@ function parseRunStatus(value: string): DashboardRun['status'] {
 }
 
 export function loadDashboardOverview(db: Db = getDb()): DashboardOverview {
-  const runRows = db.select().from(runs)
+  const allRunRows = db.select().from(runs)
     .orderBy(desc(runs.createdAt), desc(runs.id))
     .all()
+  const runRows = allRunRows.filter(run => !isDemoReviewRun(run.id))
   const imageRows = db.select().from(images)
     .orderBy(images.id)
     .all()
@@ -122,12 +125,13 @@ export function loadDashboardOverview(db: Db = getDb()): DashboardOverview {
   return {
     heroRun,
     demoReportRunId: demoRun?.run.id,
+    canStartDemoReview: imagesByRun.get(DEMO_RUN_ID)?.length === DEMO_IMAGE_COUNT,
     stats: {
       totalRuns: runRows.length,
       totalDetections,
       pendingLowConfidence: activeDetections.filter(isPendingLowConfidence).length,
       averageConfidence,
-      reportCount: new Set(reportRows.map(row => row.runId)).size,
+      reportCount: new Set(reportRows.filter(row => !isDemoReviewRun(row.runId)).map(row => row.runId)).size,
       clauseCount: clauseRows.length,
       categoryMix: buildCategoryMix(activeDetections),
       confidenceBins: buildConfidenceBins(activeDetections),

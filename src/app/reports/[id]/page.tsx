@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { DEMO_RUN_ID } from '@/lib/demo/ids'
 import { HoloPanel } from '@/components/holo/holo-panel'
 import { ReportSections } from '@/components/inspection/report-sections'
 import { loadReportDocument } from '@/lib/server/report-document'
@@ -24,9 +25,14 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       {document.report.source === 'manual' && (
         <section aria-label="示例报告体验指引" className="print:hidden">
           <HoloPanel title="示例报告 · 体验指引">
+            {id === DEMO_RUN_ID && (
+              <form action="/api/demo-review" method="post" className="mb-3">
+                <button className="holo-btn holo-btn--primary" type="submit">复制示例开始体验</button>
+              </form>
+            )}
             <ol className="list-decimal space-y-1 pl-5">
               <li>从报告结论点开证据，查看原图识别框和引用依据。</li>
-              {document.exportBlocked && <li>查看人工复核区。待复核项处理完后，可重新生成报告并查看导出状态。</li>}
+              {id !== DEMO_RUN_ID && document.exportBlocked && <li>查看人工复核区。待复核项处理完后，可重新生成报告并查看导出状态。</li>}
               {!document.exportBlocked && <li>查看报告的打印与 PDF 导出入口。</li>}
             </ol>
           </HoloPanel>

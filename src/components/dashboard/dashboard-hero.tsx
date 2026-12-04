@@ -41,7 +41,11 @@ export function DashboardHero({ overview }: { overview: DashboardOverview }) {
         </div>
 
         <nav aria-label="巡检体验" className="flex flex-wrap items-center gap-3">
-          {overview.demoReportRunId && (
+          {overview.canStartDemoReview ? (
+            <form action="/api/demo-review" method="post">
+              <button className="holo-btn holo-btn--primary" type="submit">复制示例开始体验</button>
+            </form>
+          ) : overview.demoReportRunId && (
             <Link href={`/reports/${encodeURIComponent(overview.demoReportRunId)}`} className="holo-btn holo-btn--primary">
               查看示例报告
             </Link>

@@ -2869,13 +2869,12 @@
   }
 
   /* Pin the command screen to one viewport only when the viewport can hold the
-     panels. 140px = topbar top margin (20) + topbar min-height (72) + page top
-     padding (20) + page bottom padding (28); the hero takes the rest of
+     panels. 176px includes the topbar, page padding and footer; the hero takes the rest of
      .dashboard and the grid flexes into what remains. */
   @media (min-width: 1180px) and (min-height: 1000px) {
     .dashboard {
       display: flex;
-      height: calc(100vh - 140px);
+      height: calc(100vh - 176px);
       min-height: 0;
       flex-direction: column;
     }
