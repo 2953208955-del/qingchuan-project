@@ -61,7 +61,7 @@
 - [x] 完整版公网 HTTPS 可用，免登录验收通过；证书自动续期模拟通过
 - [x] systemd 单实例运行并开机自启，`NODE_ENV=production`，持久化目录为 `/var/lib/qingchuan`
 - [x] Nginx 配置包含 20m 请求体、SSE 关闭缓冲、`proxy_read_timeout 310s`，转发客户端地址
-- [ ] 服务器当前到期日为 2027-01-04；与实际评审截止日期核对后决定是否续费
+- [x] 已确认本次评审在 2027-01-04 前，服务器当前购买期覆盖本次评审
 - [ ] 每日 SQLite + 上传目录备份已生效，并做过一次恢复演练
 - [ ] MCP stdio 命令可用：`npx tsx scripts/run-mcp.ts`（或 `npm run mcp`）
 
